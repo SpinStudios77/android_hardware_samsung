@@ -46,6 +46,10 @@ bool TouchscreenGesture::isSupported() {
 ndk::ScopedAStatus TouchscreenGesture::getSupportedGestures(std::vector<Gesture>* _aidl_return) {
     std::vector<Gesture> gestures;
 
+    // Ids are indexes; restart at 0 on every query (setGestureEnabled
+    // also uses count as the single tap id).
+    count = 0;
+
     if (mHasEpenGestureNode) {
         for (const auto& entry : kGestureInfoMap) {
             gestures.push_back({count, entry.second.name, entry.second.keycode});
