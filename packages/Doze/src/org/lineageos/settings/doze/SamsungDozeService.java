@@ -61,23 +61,47 @@ public class SamsungDozeService extends Service {
 
         private long mEntryTimestamp;
 
+        /**
+         * @brief Picks the trigger sensor used for the pick-up gesture.
+         * Devices without a sensor hub (e.g. the Galaxy Note 3, hlte) have no pick-up gesture
+         * sensor; there the wake-up significant motion sensor, also a one-shot trigger sensor,
+         * is used instead so the gesture still works.
+         * @param context unused, kept for the existing call site.
+         */
         public SamsungPickUpSensor(Context context) {
             mSensorManager = mContext.getSystemService(SensorManager.class);
             mSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_PICK_UP_GESTURE);
+            if (mSensor == null) {
+                mSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION);
+                Log.i(TAG, "No pick-up gesture sensor, using significant motion: " + mSensor);
+            }
             mExecutorService = Executors.newSingleThreadExecutor();
         }
 
+        /**
+         * @brief Runs a sensor (un)registration on the service's executor.
+         * @param runnable the work to run.
+         * @return the Future of the submitted work.
+         */
         private Future<?> submit(Runnable runnable) {
             return mExecutorService.submit(runnable);
         }
 
+        /**
+         * @brief Arms the one-shot trigger sensor (no-op when the device has none).
+         */
         protected void enable() {
+            if (mSensor == null) return;
             submit(() -> {
                 mSensorManager.requestTriggerSensor(mPickupListener, mSensor);
             });
         }
 
+        /**
+         * @brief Disarms the trigger sensor (no-op when the device has none).
+         */
         protected void disable() {
+            if (mSensor == null) return;
             submit(() -> {
                 mSensorManager.cancelTriggerSensor(mPickupListener, mSensor);
             });
@@ -86,7 +110,7 @@ public class SamsungDozeService extends Service {
         private TriggerEventListener mPickupListener = new TriggerEventListener() {
             @Override
             public void onTrigger(TriggerEvent event) {
-                if (DEBUG) Log.d(TAG, "Triggered");
+                Log.i(TAG, "Pick-up gesture triggered by " + event.sensor.getName());
                 wakeOrLaunchDozePulse();
                 enable();
             }
