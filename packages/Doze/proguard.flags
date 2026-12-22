@@ -1,3 +1,4 @@
--keep class org.lineageos.settings.doze.* {
+# Not the resource id classes: keeping them keeps every string of every library.
+-keep class !**.R,!**.R$*,org.lineageos.settings.doze.* {
   *;
 }
