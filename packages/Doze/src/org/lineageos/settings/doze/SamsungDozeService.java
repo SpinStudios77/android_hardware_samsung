@@ -32,6 +32,7 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.UserHandle;
 import android.util.Log;
+import android.view.Display;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -213,7 +214,9 @@ public class SamsungDozeService extends Service {
         if (Utils.isWakeOnGestureEnabled(mContext)) {
             if (DEBUG) Log.d(TAG, "Wake up display");
             PowerManager powerManager = mContext.getSystemService(PowerManager.class);
-            powerManager.wakeUp(SystemClock.uptimeMillis(), PowerManager.WAKE_REASON_GESTURE, TAG);
+            // Not in a pocket or a bag
+            powerManager.wakeUpWithProximityCheck(SystemClock.uptimeMillis(),
+                    PowerManager.WAKE_REASON_GESTURE, TAG, Display.DEFAULT_DISPLAY);
         } else {
             if (DEBUG) Log.d(TAG, "Launch doze pulse");
             mContext.sendBroadcastAsUser(
