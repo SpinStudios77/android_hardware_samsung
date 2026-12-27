@@ -4,8 +4,10 @@
  */
 
 #include <android-base/file.h>
+#include <android-base/logging.h>
 #include <android-base/strings.h>
 #include <livedisplay/samsung/SunlightEnhancement.h>
+#include <unistd.h>
 
 #include <fstream>
 
@@ -21,6 +23,12 @@ namespace samsung {
 
 // Note: Exynos method is also available on Qualcomm
 static constexpr const char* kSREPath = "/sys/class/mdnie/mdnie/outdoor";
+
+// Panels with a high brightness mode: at level 6, the kernel uses it as long as the brightness is
+// at its maximum. Samsung's software sets that level in bright sunlight.
+static constexpr const char* kPanelLevelPath = "/sys/class/lcd/panel/panel/auto_brightness";
+static constexpr const char* kPanelLevelSunlight = "6";
+static constexpr const char* kPanelLevelNormal = "0";
 
 bool SunlightEnhancement::isSupported() {
     std::fstream file(kSREPath, file.in | file.out);
@@ -44,6 +52,13 @@ ndk::ScopedAStatus SunlightEnhancement::getEnabled(bool* _aidl_return) {
 ndk::ScopedAStatus SunlightEnhancement::setEnabled(bool enabled) {
     if (!WriteStringToFile(enabled ? "1" : "0", kSREPath, true)) {
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+    }
+
+    // Not every panel has it, and the picture is right without it, too.
+    if (access(kPanelLevelPath, W_OK) == 0 &&
+        !WriteStringToFile(enabled ? kPanelLevelSunlight : kPanelLevelNormal, kPanelLevelPath,
+                           true)) {
+        PLOG(WARNING) << "Failed to set the brightness level of the panel";
     }
 
     return ndk::ScopedAStatus::ok();
