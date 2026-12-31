@@ -5,12 +5,14 @@
 
 #include <android-base/file.h>
 #include <android-base/logging.h>
+#include <android-base/parseint.h>
 #include <android-base/strings.h>
 #include <livedisplay/samsung/SunlightEnhancement.h>
 #include <unistd.h>
 
 #include <fstream>
 
+using android::base::ParseInt;
 using android::base::ReadFileToString;
 using android::base::Trim;
 using android::base::WriteStringToFile;
@@ -43,7 +45,7 @@ ndk::ScopedAStatus SunlightEnhancement::getEnabled(bool* _aidl_return) {
     if (!ReadFileToString(kSREPath, &tmp)) {
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
-    contents = std::stoi(Trim(tmp));
+    ParseInt(Trim(tmp), &contents);  // stays 0 if it is no number
 
     *_aidl_return = contents == 1;
     return ndk::ScopedAStatus::ok();

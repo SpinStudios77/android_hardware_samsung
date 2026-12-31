@@ -4,6 +4,7 @@
  */
 
 #include <android-base/file.h>
+#include <android-base/parseint.h>
 #include <android-base/strings.h>
 #include <livedisplay/samsung/DisplayColorCalibration.h>
 
@@ -11,6 +12,7 @@
 
 #include <fstream>
 
+using android::base::ParseInt;
 using android::base::ReadFileToString;
 using android::base::Split;
 using android::base::Trim;
@@ -94,7 +96,7 @@ ndk::ScopedAStatus DisplayColorCalibration::getMinValue(int32_t* _aidl_return) {
     std::string tmp;
 
     if (useKcal() && ReadFileToString(kKcalMinPath, &tmp)) {
-        min = std::stoi(Trim(tmp));
+        ParseInt(Trim(tmp), &min);  // stays 1 if it is no number
     }
 
     *_aidl_return = min;
@@ -113,7 +115,11 @@ ndk::ScopedAStatus DisplayColorCalibration::getCalibration(std::vector<int32_t>*
     if (ReadFileToString(rgbPath(), &tmp)) {
         std::vector<std::string> colors = Split(Trim(tmp), " ");
         for (const std::string& color : colors) {
-            rgb.push_back(std::stoi(color));
+            int32_t value;
+            if (!ParseInt(color, &value)) {
+                return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+            }
+            rgb.push_back(value);
         }
     } else {
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
