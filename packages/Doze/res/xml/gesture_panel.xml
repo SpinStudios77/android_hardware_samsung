@@ -36,6 +36,12 @@
         android:persistent="false" />
 
     <SwitchPreferenceCompat
+        android:key="gesture_tap"
+        android:title="@string/tap_gesture_title"
+        android:summary="@string/tap_gesture_summary"
+        android:persistent="false" />
+
+    <SwitchPreferenceCompat
         android:key="wake_on_gesture"
         android:defaultValue="false"
         android:title="@string/wake_on_gesture_title"

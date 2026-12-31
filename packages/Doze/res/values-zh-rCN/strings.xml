@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The Android Open Source Project
+     SPDX-FileCopyrightText: 2026 SpinStudios77
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="tap_gesture_title">"点按手机即可唤醒屏幕"</string>
+    <string name="tap_gesture_summary">"点按屏幕即可查看时间、通知和其他信息。"</string>
+</resources>

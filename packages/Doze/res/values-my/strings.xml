@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The Android Open Source Project
+     SPDX-FileCopyrightText: 2026 SpinStudios77
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="tap_gesture_title">"ဖုန်းစစ်ရန် တို့ခြင်း"</string>
+    <string name="tap_gesture_summary">"အချိန်၊ အကြောင်းကြားချက်နှင့် အခြားအချက်အလက်များ ကြည့်ရန် ဖန်သားပြင်ကို တို့ပါ။"</string>
+</resources>

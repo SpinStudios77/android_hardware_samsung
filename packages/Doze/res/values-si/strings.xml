@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The Android Open Source Project
+     SPDX-FileCopyrightText: 2026 SpinStudios77
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="tap_gesture_title">"දුරකථනය පරීක්ෂා කිරීමට තට්ටු කරන්න"</string>
+    <string name="tap_gesture_summary">"වේලාව, දැනුම්දීම් සහ වෙනත් තොරතුරු පරීක්‍ෂා කිරීමට, ඔබේ තිරයට දෙවරක් තට්ටු කරන්න."</string>
+</resources>

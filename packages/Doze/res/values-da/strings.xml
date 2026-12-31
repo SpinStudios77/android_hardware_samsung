@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The Android Open Source Project
+     SPDX-FileCopyrightText: 2026 SpinStudios77
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="tap_gesture_title">"Tryk for at tjekke telefonen"</string>
+    <string name="tap_gesture_summary">"Tryk på skærmen for at se klokkeslæt, notifikationer og andre oplysninger."</string>
+</resources>

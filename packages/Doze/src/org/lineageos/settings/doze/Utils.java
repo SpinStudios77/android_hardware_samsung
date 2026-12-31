@@ -19,6 +19,8 @@ package org.lineageos.settings.doze;
 
 import static android.provider.Settings.Secure.DOZE_ALWAYS_ON;
 import static android.provider.Settings.Secure.DOZE_ENABLED;
+import static android.provider.Settings.Secure.DOZE_TAP_SCREEN_GESTURE;
+import static android.provider.Settings.Secure.DOUBLE_TAP_TO_WAKE;
 
 import android.content.Context;
 import android.content.Intent;
@@ -39,6 +41,7 @@ public final class Utils {
     protected static final String GESTURE_HAND_WAVE_KEY = "gesture_hand_wave";
     protected static final String GESTURE_PICK_UP_KEY = "gesture_pick_up";
     protected static final String GESTURE_POCKET_KEY = "gesture_pocket";
+    protected static final String GESTURE_TAP_KEY = "gesture_tap";
     protected static final String WAKE_ON_GESTURE_KEY = "wake_on_gesture";
 
     protected static void startService(Context context) {
@@ -73,6 +76,49 @@ public final class Utils {
         return Settings.Secure.getIntForUser(context.getContentResolver(),
                 DOZE_ALWAYS_ON, alwaysOnDisplayAvailable(context) && enabledByDefault ? 1 : 0,
                 UserHandle.USER_CURRENT) != 0;
+    }
+
+    /**
+     * @param context any context
+     * @return whether the device has a sensor for taps while the display is off
+     */
+    protected static boolean isTapGestureAvailable(Context context) {
+        return new AmbientDisplayConfiguration(context).tapSensorAvailable();
+    }
+
+    /**
+     * @param context any context
+     * @return whether the touchscreen is only on while the device sleeps if double tap to wake is
+     */
+    private static boolean tapNeedsDoubleTapToWake(Context context) {
+        return context.getResources().getBoolean(
+                com.android.internal.R.bool.config_supportDoubleTapWake);
+    }
+
+    /**
+     * @param context any context
+     * @return whether a tap shows the ambient display
+     */
+    protected static boolean isTapGestureEnabled(Context context) {
+        return new AmbientDisplayConfiguration(context).tapGestureEnabled(
+                UserHandle.USER_CURRENT)
+                && (!tapNeedsDoubleTapToWake(context) || Settings.Secure.getInt(
+                        context.getContentResolver(), DOUBLE_TAP_TO_WAKE, 0) != 0);
+    }
+
+    /**
+     * Turns the tap gesture on or off. Double tap to wake is turned on, too, if a tap isn't noticed
+     * without it.
+     *
+     * @param context any context
+     * @param enable whether a tap shows the ambient display
+     */
+    protected static void enableTapGesture(Context context, boolean enable) {
+        Settings.Secure.putIntForUser(context.getContentResolver(),
+                DOZE_TAP_SCREEN_GESTURE, enable ? 1 : 0, UserHandle.USER_CURRENT);
+        if (enable && tapNeedsDoubleTapToWake(context)) {
+            Settings.Secure.putInt(context.getContentResolver(), DOUBLE_TAP_TO_WAKE, 1);
+        }
     }
 
     protected static boolean isDozeEnabled(Context context) {

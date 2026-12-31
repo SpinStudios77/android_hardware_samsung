@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The Android Open Source Project
+     SPDX-FileCopyrightText: 2026 SpinStudios77
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="tap_gesture_title">"輕觸手機即可查看資訊"</string>
+    <string name="tap_gesture_summary">"輕觸螢幕即可查看時間、通知等資訊。"</string>
+</resources>

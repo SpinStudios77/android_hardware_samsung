@@ -35,6 +35,7 @@ public class SamsungDozeSettings extends SettingsBasePreferenceFragment
     private SwitchPreferenceCompat mHandwavePreference;
     private SwitchPreferenceCompat mPickUpPreference;
     private SwitchPreferenceCompat mPocketPreference;
+    private SwitchPreferenceCompat mTapPreference;
     private SwitchPreferenceCompat mWakeOnGesturePreference;
 
     private Handler mHandler = new Handler();
@@ -66,6 +67,11 @@ public class SamsungDozeSettings extends SettingsBasePreferenceFragment
         mPocketPreference.setEnabled(dozeEnabled);
         mPocketPreference.setOnPreferenceChangeListener(this);
 
+        mTapPreference = findPreference(Utils.GESTURE_TAP_KEY);
+        mTapPreference.setVisible(Utils.isTapGestureAvailable(getActivity()));
+        mTapPreference.setEnabled(dozeEnabled);
+        mTapPreference.setOnPreferenceChangeListener(this);
+
         mWakeOnGesturePreference = findPreference(Utils.WAKE_ON_GESTURE_KEY);
         mWakeOnGesturePreference.setEnabled(dozeEnabled);
         mWakeOnGesturePreference.setOnPreferenceChangeListener(this);
@@ -85,6 +91,9 @@ public class SamsungDozeSettings extends SettingsBasePreferenceFragment
     public void onResume() {
         super.onResume();
 
+        // Double tap to wake, which it needs, may have been changed meanwhile
+        mTapPreference.setChecked(Utils.isTapGestureEnabled(getActivity()));
+
         // If running on a phone, remove padding around the listview
         if (!ScreenType.isTablet(getContext())) {
             getListView().setPadding(0, 0, 0, 0);
@@ -96,6 +105,8 @@ public class SamsungDozeSettings extends SettingsBasePreferenceFragment
         boolean isChecked = (Boolean) newValue;
         if (Utils.ALWAYS_ON_DISPLAY.equals(preference.getKey())) {
             Utils.enableAlwaysOn(getActivity(), isChecked);
+        } else if (Utils.GESTURE_TAP_KEY.equals(preference.getKey())) {
+            Utils.enableTapGesture(getActivity(), isChecked);
         } else if (Utils.DOZE_ENABLE.equals(preference.getKey())) {
             Utils.enableDoze(getActivity(), isChecked);
             Utils.checkDozeService(getActivity());
@@ -103,7 +114,10 @@ public class SamsungDozeSettings extends SettingsBasePreferenceFragment
             if (!isChecked) {
                 Utils.enableAlwaysOn(getActivity(), false);
                 mAlwaysOnDisplayPreference.setChecked(false);
+                Utils.enableTapGesture(getActivity(), false);
+                mTapPreference.setChecked(false);
             }
+            mTapPreference.setEnabled(isChecked);
             mAlwaysOnDisplayPreference.setEnabled(isChecked);
 
             mHandwavePreference.setEnabled(isChecked);

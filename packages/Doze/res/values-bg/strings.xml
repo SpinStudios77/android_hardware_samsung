@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The Android Open Source Project
+     SPDX-FileCopyrightText: 2026 SpinStudios77
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="tap_gesture_title">"Докосване за проверка на телефона"</string>
+    <string name="tap_gesture_summary">"За да проверите часа, известията и друга информация, докоснете екрана."</string>
+</resources>
